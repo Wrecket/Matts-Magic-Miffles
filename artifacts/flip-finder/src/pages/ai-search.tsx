@@ -727,12 +727,7 @@ export default function AiSearch() {
 
       {/* Empty state */}
       {!isSearching && !error && results.length === 0 && !doneMessage && (
-        <div className="flex flex-col items-center justify-center py-20 text-center border border-dashed border-border rounded-lg">
-          <Sparkles className="w-12 h-12 text-primary/30 mb-4" />
-          <h3 className="text-lg font-semibold mb-2">Start your AI-powered property search</h3>
-          <p className="text-muted-foreground text-sm max-w-md mb-6">
-            Type a natural language query above. The AI will find properties, then score them across 6 categories using live public data.
-          </p>
+        <div className="flex flex-col items-center justify-center py-8 text-center">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left max-w-lg w-full">
             {[
               { cat: "Location & Amenities", pts: "20pts", desc: "Supermarket, school, hospital, town centre, road access" },
