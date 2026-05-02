@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Home, Tags, Search, TrendingUp } from "lucide-react";
+import { LayoutDashboard, Home, Tags, Search, TrendingUp, Compass } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -7,7 +7,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { href: "/", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/properties", label: "Properties", icon: Home },
+    { href: "/find", label: "Find Properties", icon: Compass },
+    { href: "/properties", label: "My Properties", icon: Home },
     { href: "/keywords", label: "Keywords", icon: Tags },
     { href: "/search-profiles", label: "Search Profiles", icon: Search },
   ];
