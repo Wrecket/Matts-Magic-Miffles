@@ -10,6 +10,7 @@ import PropertyDetail from "@/pages/property-detail";
 import Keywords from "@/pages/keywords";
 import SearchProfiles from "@/pages/search-profiles";
 import FindProperties from "@/pages/find-properties";
+import AiSearch from "@/pages/ai-search";
 
 const queryClient = new QueryClient();
 
@@ -23,6 +24,7 @@ function Router() {
         <Route path="/properties/:id" component={PropertyDetail} />
         <Route path="/keywords" component={Keywords} />
         <Route path="/find" component={FindProperties} />
+        <Route path="/ai-search" component={AiSearch} />
         <Route path="/search-profiles" component={SearchProfiles} />
         <Route component={NotFound} />
       </Switch>

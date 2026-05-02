@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Home, Tags, Search, TrendingUp, Compass } from "lucide-react";
+import { LayoutDashboard, Home, Tags, Search, TrendingUp, Compass, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -7,6 +7,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { href: "/", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/ai-search", label: "AI Deal Finder", icon: Sparkles, highlight: true },
     { href: "/find", label: "Find Properties", icon: Compass },
     { href: "/properties", label: "My Properties", icon: Home },
     { href: "/keywords", label: "Keywords", icon: Tags },
@@ -27,6 +28,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <nav className="flex-1 px-4 py-6 space-y-2">
           {navItems.map((item) => {
             const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
+            const isHighlight = (item as any).highlight;
             return (
               <Link
                 key={item.href}
@@ -35,11 +37,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   "flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
                   isActive
                     ? "bg-primary/10 text-primary"
+                    : isHighlight
+                    ? "text-primary border border-primary/30 bg-primary/5 hover:bg-primary/10"
                     : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                 )}
               >
                 <item.icon className="w-4 h-4" />
                 {item.label}
+                {isHighlight && !isActive && (
+                  <span className="ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground">AI</span>
+                )}
               </Link>
             );
           })}
