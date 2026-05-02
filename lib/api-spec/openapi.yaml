@@ -3,13 +3,19 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Property Flip Finder API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: properties
+    description: Property management
+  - name: keywords
+    description: Keyword management
+  - name: search-profiles
+    description: Saved search profiles
 paths:
   /healthz:
     get:
@@ -24,6 +30,323 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /properties:
+    get:
+      operationId: listProperties
+      tags: [properties]
+      summary: List all properties
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: has_land
+          in: query
+          required: false
+          schema:
+            type: ["boolean", "null"]
+        - name: min_price
+          in: query
+          required: false
+          schema:
+            type: ["number", "null"]
+        - name: max_price
+          in: query
+          required: false
+          schema:
+            type: ["number", "null"]
+        - name: location
+          in: query
+          required: false
+          schema:
+            type: ["string", "null"]
+        - name: keyword_ids
+          in: query
+          required: false
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: List of properties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Property"
+    post:
+      operationId: createProperty
+      tags: [properties]
+      summary: Create a new property
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePropertyBody"
+      responses:
+        "201":
+          description: Created property
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+
+  /properties/stats:
+    get:
+      operationId: getPropertyStats
+      tags: [properties]
+      summary: Get property portfolio statistics
+      responses:
+        "200":
+          description: Property stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyStats"
+
+  /properties/top-deals:
+    get:
+      operationId: getTopDeals
+      tags: [properties]
+      summary: Get top properties ranked by profit potential
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Top deals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PropertyWithScore"
+
+  /properties/{id}:
+    get:
+      operationId: getProperty
+      tags: [properties]
+      summary: Get a single property
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Property
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateProperty
+      tags: [properties]
+      summary: Update a property
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePropertyBody"
+      responses:
+        "200":
+          description: Updated property
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteProperty
+      tags: [properties]
+      summary: Delete a property
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /keywords:
+    get:
+      operationId: listKeywords
+      tags: [keywords]
+      summary: List all keywords
+      responses:
+        "200":
+          description: List of keywords
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Keyword"
+    post:
+      operationId: createKeyword
+      tags: [keywords]
+      summary: Create a keyword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateKeywordBody"
+      responses:
+        "201":
+          description: Created keyword
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Keyword"
+
+  /keywords/{id}:
+    patch:
+      operationId: updateKeyword
+      tags: [keywords]
+      summary: Update a keyword (toggle enabled, rename)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateKeywordBody"
+      responses:
+        "200":
+          description: Updated keyword
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Keyword"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteKeyword
+      tags: [keywords]
+      summary: Delete a keyword
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /search-profiles:
+    get:
+      operationId: listSearchProfiles
+      tags: [search-profiles]
+      summary: List saved search profiles
+      responses:
+        "200":
+          description: List of search profiles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SearchProfile"
+    post:
+      operationId: createSearchProfile
+      tags: [search-profiles]
+      summary: Create a search profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSearchProfileBody"
+      responses:
+        "201":
+          description: Created profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchProfile"
+
+  /search-profiles/{id}:
+    patch:
+      operationId: updateSearchProfile
+      tags: [search-profiles]
+      summary: Update a search profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSearchProfileBody"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchProfile"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteSearchProfile
+      tags: [search-profiles]
+      summary: Delete a search profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +357,380 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Property:
+      type: object
+      properties:
+        id:
+          type: integer
+        address:
+          type: string
+        postcode:
+          type: ["string", "null"]
+        location:
+          type: string
+        asking_price:
+          type: number
+        estimated_arv:
+          type: ["number", "null"]
+        estimated_repair_cost:
+          type: ["number", "null"]
+        beds:
+          type: ["integer", "null"]
+        baths:
+          type: ["integer", "null"]
+        sqm:
+          type: ["number", "null"]
+        has_land:
+          type: boolean
+        land_sqm:
+          type: ["number", "null"]
+        listing_url:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [saved, viewing, offer_made, under_offer, purchased, rejected]
+        notes:
+          type: ["string", "null"]
+        source:
+          type: ["string", "null"]
+        matched_keywords:
+          type: array
+          items:
+            type: string
+        profit_potential:
+          type: ["number", "null"]
+        roi_percent:
+          type: ["number", "null"]
+        created_at:
+          type: string
+        updated_at:
+          type: string
+      required:
+        - id
+        - address
+        - location
+        - asking_price
+        - has_land
+        - status
+        - matched_keywords
+        - created_at
+        - updated_at
+
+    CreatePropertyBody:
+      type: object
+      properties:
+        address:
+          type: string
+        postcode:
+          type: ["string", "null"]
+        location:
+          type: string
+        asking_price:
+          type: number
+        estimated_arv:
+          type: ["number", "null"]
+        estimated_repair_cost:
+          type: ["number", "null"]
+        beds:
+          type: ["integer", "null"]
+        baths:
+          type: ["integer", "null"]
+        sqm:
+          type: ["number", "null"]
+        has_land:
+          type: boolean
+        land_sqm:
+          type: ["number", "null"]
+        listing_url:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [saved, viewing, offer_made, under_offer, purchased, rejected]
+        notes:
+          type: ["string", "null"]
+        source:
+          type: ["string", "null"]
+        matched_keywords:
+          type: array
+          items:
+            type: string
+      required:
+        - address
+        - location
+        - asking_price
+        - has_land
+
+    UpdatePropertyBody:
+      type: object
+      properties:
+        address:
+          type: ["string", "null"]
+        postcode:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        asking_price:
+          type: ["number", "null"]
+        estimated_arv:
+          type: ["number", "null"]
+        estimated_repair_cost:
+          type: ["number", "null"]
+        beds:
+          type: ["integer", "null"]
+        baths:
+          type: ["integer", "null"]
+        sqm:
+          type: ["number", "null"]
+        has_land:
+          type: ["boolean", "null"]
+        land_sqm:
+          type: ["number", "null"]
+        listing_url:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        status:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        source:
+          type: ["string", "null"]
+        matched_keywords:
+          type: array
+          items:
+            type: string
+
+    PropertyWithScore:
+      type: object
+      properties:
+        id:
+          type: integer
+        address:
+          type: string
+        postcode:
+          type: ["string", "null"]
+        location:
+          type: string
+        asking_price:
+          type: number
+        estimated_arv:
+          type: ["number", "null"]
+        estimated_repair_cost:
+          type: ["number", "null"]
+        beds:
+          type: ["integer", "null"]
+        baths:
+          type: ["integer", "null"]
+        sqm:
+          type: ["number", "null"]
+        has_land:
+          type: boolean
+        land_sqm:
+          type: ["number", "null"]
+        listing_url:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+        notes:
+          type: ["string", "null"]
+        source:
+          type: ["string", "null"]
+        matched_keywords:
+          type: array
+          items:
+            type: string
+        profit_potential:
+          type: ["number", "null"]
+        roi_percent:
+          type: ["number", "null"]
+        flip_score:
+          type: ["number", "null"]
+        created_at:
+          type: string
+        updated_at:
+          type: string
+      required:
+        - id
+        - address
+        - location
+        - asking_price
+        - has_land
+        - status
+        - matched_keywords
+        - created_at
+        - updated_at
+
+    PropertyStats:
+      type: object
+      properties:
+        total:
+          type: integer
+        by_status:
+          type: object
+          additionalProperties:
+            type: integer
+        avg_asking_price:
+          type: ["number", "null"]
+        avg_profit_potential:
+          type: ["number", "null"]
+        avg_roi_percent:
+          type: ["number", "null"]
+        total_with_land:
+          type: integer
+        top_matched_keywords:
+          type: array
+          items:
+            type: object
+            properties:
+              keyword:
+                type: string
+              count:
+                type: integer
+            required:
+              - keyword
+              - count
+      required:
+        - total
+        - by_status
+        - total_with_land
+        - top_matched_keywords
+
+    Keyword:
+      type: object
+      properties:
+        id:
+          type: integer
+        label:
+          type: string
+        term:
+          type: string
+        category:
+          type: string
+          enum: [condition, opportunity, seller, planning, custom]
+        enabled:
+          type: boolean
+        created_at:
+          type: string
+      required:
+        - id
+        - label
+        - term
+        - category
+        - enabled
+        - created_at
+
+    CreateKeywordBody:
+      type: object
+      properties:
+        label:
+          type: string
+        term:
+          type: string
+        category:
+          type: string
+          enum: [condition, opportunity, seller, planning, custom]
+        enabled:
+          type: boolean
+      required:
+        - label
+        - term
+        - category
+
+    UpdateKeywordBody:
+      type: object
+      properties:
+        label:
+          type: ["string", "null"]
+        term:
+          type: ["string", "null"]
+        category:
+          type: ["string", "null"]
+        enabled:
+          type: ["boolean", "null"]
+
+    SearchProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        location:
+          type: ["string", "null"]
+        min_price:
+          type: ["number", "null"]
+        max_price:
+          type: ["number", "null"]
+        has_land:
+          type: ["boolean", "null"]
+        min_beds:
+          type: ["integer", "null"]
+        max_beds:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]
+        created_at:
+          type: string
+        updated_at:
+          type: string
+      required:
+        - id
+        - name
+        - created_at
+        - updated_at
+
+    CreateSearchProfileBody:
+      type: object
+      properties:
+        name:
+          type: string
+        location:
+          type: ["string", "null"]
+        min_price:
+          type: ["number", "null"]
+        max_price:
+          type: ["number", "null"]
+        has_land:
+          type: ["boolean", "null"]
+        min_beds:
+          type: ["integer", "null"]
+        max_beds:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]
+      required:
+        - name
+
+    UpdateSearchProfileBody:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        min_price:
+          type: ["number", "null"]
+        max_price:
+          type: ["number", "null"]
+        has_land:
+          type: ["boolean", "null"]
+        min_beds:
+          type: ["integer", "null"]
+        max_beds:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]

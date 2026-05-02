@@ -1,0 +1,55 @@
+import { Link, useLocation } from "wouter";
+import { LayoutDashboard, Home, Tags, Search, PieChart } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  const [location] = useLocation();
+
+  const navItems = [
+    { href: "/", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/properties", label: "Properties", icon: Home },
+    { href: "/keywords", label: "Keywords", icon: Tags },
+    { href: "/search-profiles", label: "Search Profiles", icon: Search },
+  ];
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col md:flex-row dark">
+      {/* Sidebar */}
+      <aside className="w-full md:w-64 border-r border-border bg-card flex flex-col shrink-0">
+        <div className="h-16 flex items-center px-6 border-b border-border">
+          <PieChart className="w-6 h-6 text-primary mr-3" />
+          <h1 className="font-mono font-bold text-lg tracking-tight uppercase">Flip Finder</h1>
+        </div>
+        <nav className="flex-1 px-4 py-6 space-y-2">
+          {navItems.map((item) => {
+            const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
+            return (
+              <Link 
+                key={item.href} 
+                href={item.href}
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
+                  isActive 
+                    ? "bg-primary/10 text-primary" 
+                    : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                )}
+              >
+                <item.icon className="w-4 h-4" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col h-screen overflow-hidden">
+        <div className="flex-1 overflow-auto p-6 md:p-8">
+          <div className="max-w-6xl mx-auto">
+            {children}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

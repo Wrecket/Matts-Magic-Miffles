@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Property Flip Finder"
+version = "1.0.0"
+id = "artifacts/flip-finder"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20771
+
+[services.development]
+run = "pnpm --filter @workspace/flip-finder run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/flip-finder", "run", "build" ]
+publicDir = "artifacts/flip-finder/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20771"
+BASE_PATH = "/"
