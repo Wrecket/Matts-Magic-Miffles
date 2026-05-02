@@ -234,6 +234,24 @@ interface ComparableSalesData {
   priceTrend: "rising" | "stable" | "declining" | "unknown";
 }
 
+function parseLandRegistryCsv(text: string): Array<{ date: string; price: number; type: string }> {
+  return text
+    .trim()
+    .split("\n")
+    .filter(line => line.trim().length > 0)
+    .map(line => {
+      // Each field is quoted and comma-separated: "id","price","date","postcode","type",...
+      const fields = line.split('","').map(f => f.replace(/^"|"$/g, "").trim());
+      const price = parseInt(fields[1] ?? "0", 10);
+      const date = fields[2] ?? "";
+      const rawType = (fields[4] ?? "").toUpperCase();
+      const typeMap: Record<string, string> = { D: "Detached", S: "Semi-detached", T: "Terraced", F: "Flat", O: "Other" };
+      const type = typeMap[rawType] ?? "Other";
+      return { date, price, type };
+    })
+    .filter(t => t.price > 0 && t.date.length > 0);
+}
+
 async function getComparableSales(
   postcode: string | null,
   listingPrice: number | null
@@ -247,68 +265,49 @@ async function getComparableSales(
   if (!postcode) return empty;
 
   try {
-    // Try full postcode first, then fall back to outcode
-    const outcode = extractOutcode(postcode);
-    const encodedPostcode = encodeURIComponent(postcode);
+    const clean = postcode.trim().toUpperCase();
+    const outcode = extractOutcode(clean);
+    // Land Registry CSV API uses + for space in postcode
+    const encoded = clean.replace(/\s+/g, "+");
 
-    // Land Registry Price Paid data API
-    const url = `https://landregistry.data.gov.uk/data/ppi/transaction-record.json?propertyAddress_postcode=${encodedPostcode}&_pageSize=20&_sort=-transactionDate`;
-    const res = await fetch(url, {
-      headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(8000),
-    });
+    const twoYearsAgo = new Date();
+    twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2);
+    const sd1 = twoYearsAgo.toISOString().split("T")[0];
 
-    let transactions: any[] = [];
+    // Land Registry Price Paid CSV endpoint (JSON endpoint deprecated/broken)
+    const csvUrl = `https://landregistry.data.gov.uk/app/ppd/ppd_data.csv?postcode=${encoded}&sd1=${sd1}&limit=50`;
+    const res = await fetch(csvUrl, { signal: AbortSignal.timeout(8000) });
+
+    let transactions: Array<{ date: string; price: number; type: string }> = [];
 
     if (res.ok) {
-      const data = await res.json() as any;
-      transactions = data.result?.items ?? data.items ?? [];
+      const text = await res.text();
+      transactions = parseLandRegistryCsv(text);
     }
 
-    // Fall back to outcode search if full postcode returned nothing
-    if (transactions.length === 0) {
-      const outcodeUrl = `https://landregistry.data.gov.uk/data/ppi/transaction-record.json?propertyAddress_postcode_match=${encodeURIComponent(outcode)}&_pageSize=20&_sort=-transactionDate`;
-      const r2 = await fetch(outcodeUrl, {
-        headers: { Accept: "application/json" },
-        signal: AbortSignal.timeout(8000),
-      });
+    // Fall back to outcode if full postcode has fewer than 3 results
+    if (transactions.length < 3) {
+      const outcodeUrl = `https://landregistry.data.gov.uk/app/ppd/ppd_data.csv?postcode=${outcode}&sd1=${sd1}&limit=50`;
+      const r2 = await fetch(outcodeUrl, { signal: AbortSignal.timeout(8000) });
       if (r2.ok) {
-        const d2 = await r2.json() as any;
-        transactions = d2.result?.items ?? d2.items ?? [];
+        const text2 = await r2.text();
+        transactions = parseLandRegistryCsv(text2);
       }
     }
 
     if (!transactions.length) return empty;
 
-    // Filter to last 2 years and residential (exclude new builds for comps)
-    const twoYearsAgo = new Date();
-    twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2);
-
-    const recent = transactions
-      .filter((t: any) => {
-        const dateStr = t.transactionDate?.["@value"] ?? t.transactionDate ?? "";
-        return new Date(dateStr) >= twoYearsAgo;
-      })
-      .map((t: any) => ({
-        date: t.transactionDate?.["@value"] ?? t.transactionDate ?? "",
-        price: parseInt(t.pricePaid ?? t.price ?? "0", 10),
-        type: t.propertyType?.["@id"]?.split("/").pop() ?? "unknown",
-      }))
-      .filter((t: any) => t.price > 0);
-
-    if (!recent.length) return empty;
-
-    const prices = recent.map(t => t.price).sort((a, b) => a - b);
+    const prices = transactions.map(t => t.price).sort((a, b) => a - b);
     const mid = Math.floor(prices.length / 2);
     const medianSoldPrice = prices.length % 2 === 0
       ? ((prices[mid - 1]! + prices[mid]!) / 2)
       : prices[mid]!;
     const avgSoldPrice = prices.reduce((a, b) => a + b, 0) / prices.length;
 
-    // Price trend: compare first half vs second half chronologically
+    // Price trend: compare older half vs newer half chronologically
     let priceTrend: "rising" | "stable" | "declining" | "unknown" = "unknown";
-    if (recent.length >= 4) {
-      const sorted = [...recent].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    if (transactions.length >= 4) {
+      const sorted = [...transactions].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
       const half = Math.floor(sorted.length / 2);
       const olderAvg = sorted.slice(0, half).reduce((s, t) => s + t.price, 0) / half;
       const newerAvg = sorted.slice(half).reduce((s, t) => s + t.price, 0) / (sorted.length - half);
@@ -321,15 +320,15 @@ async function getComparableSales(
       : null;
 
     return {
-      comparableCount: recent.length,
+      comparableCount: transactions.length,
       medianSoldPrice: Math.round(medianSoldPrice),
       avgSoldPrice: Math.round(avgSoldPrice),
       minSoldPrice: prices[0] ?? null,
       maxSoldPrice: prices[prices.length - 1] ?? null,
       percentBelowMedian: percentBelowMedian !== null ? Math.round(percentBelowMedian * 10) / 10 : null,
       priceReduced: false,
-      hasEnoughComparables: recent.length >= 3,
-      recentTransactions: recent.slice(0, 5),
+      hasEnoughComparables: transactions.length >= 3,
+      recentTransactions: transactions.slice(0, 5),
       priceTrend,
     };
   } catch {
