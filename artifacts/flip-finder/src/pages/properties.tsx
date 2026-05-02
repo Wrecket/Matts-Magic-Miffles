@@ -1,13 +1,17 @@
 import { useState } from "react";
-import { useListProperties } from "@workspace/api-client-react";
+import {
+  useListProperties, useUpdateProperty, useDeleteProperty,
+  getListPropertiesQueryKey, getGetPropertyStatsQueryKey, getGetTopDealsQueryKey
+} from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatCurrency, formatPercent } from "@/lib/format";
 import { Link } from "wouter";
-import { Plus, Search, Loader2, FilterX, ImageOff, TreePine } from "lucide-react";
+import { Plus, Search, Loader2, FilterX, ImageOff, TreePine, Heart } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { useQueryClient } from "@tanstack/react-query";
 
 const STATUS_COLORS: Record<string, string> = {
   saved: "bg-muted text-muted-foreground",
@@ -22,9 +26,32 @@ export default function Properties() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
 
+  const queryClient = useQueryClient();
+  const updateProperty = useUpdateProperty();
+  const deleteProperty = useDeleteProperty();
+
   const { data: properties, isLoading } = useListProperties(
     statusFilter !== "all" ? { status: statusFilter as any } : {}
   );
+
+  const invalidateAll = () => {
+    queryClient.invalidateQueries({ queryKey: getListPropertiesQueryKey() });
+    queryClient.invalidateQueries({ queryKey: getGetPropertyStatsQueryKey() });
+    queryClient.invalidateQueries({ queryKey: getGetTopDealsQueryKey() });
+  };
+
+  const handleHeartClick = (e: React.MouseEvent, property: { id: number; status: string }) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (property.status === "saved") {
+      deleteProperty.mutate({ id: property.id }, { onSuccess: invalidateAll });
+    } else {
+      updateProperty.mutate(
+        { id: property.id, data: { status: "saved" as any } },
+        { onSuccess: invalidateAll }
+      );
+    }
+  };
 
   const filteredProperties = properties?.filter(p =>
     !search ||
@@ -129,6 +156,20 @@ export default function Properties() {
                       </span>
                     </div>
                   )}
+                  {/* Heart / save toggle */}
+                  <button
+                    onClick={(e) => handleHeartClick(e, property)}
+                    className="absolute bottom-2 right-2 p-1.5 rounded-full bg-black/50 backdrop-blur-sm hover:bg-black/70 transition-colors"
+                    title={property.status === "saved" ? "Remove from saved" : "Save property"}
+                  >
+                    <Heart
+                      className={`w-4 h-4 transition-colors ${
+                        property.status === "saved"
+                          ? "fill-primary text-primary"
+                          : "fill-transparent text-white/70 hover:text-white"
+                      }`}
+                    />
+                  </button>
                 </div>
 
                 <CardContent className="p-4 flex-1 flex flex-col">
