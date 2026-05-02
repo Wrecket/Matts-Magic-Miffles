@@ -7,7 +7,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { href: "/", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/ai-search", label: "AI Deal Finder", icon: Sparkles, highlight: true },
+    { href: "/ai-search", label: "Matt's Magic Miffles", icon: Sparkles, highlight: true },
     { href: "/find", label: "Find Properties", icon: Compass },
     { href: "/properties", label: "My Properties", icon: Home },
     { href: "/keywords", label: "Keywords", icon: Tags },

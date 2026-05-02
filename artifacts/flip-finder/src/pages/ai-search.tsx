@@ -559,7 +559,7 @@ export default function AiSearch() {
       <div>
         <div className="flex items-center gap-2">
           <Sparkles className="w-6 h-6 text-primary" />
-          <h1 className="text-3xl font-mono font-bold tracking-tight">AI Deal Finder</h1>
+          <h1 className="text-3xl font-mono font-bold tracking-tight">Matt's Magic Miffles</h1>
         </div>
         <p className="text-muted-foreground mt-1">
           Describe what you're looking for in plain English. The AI searches Rightmove then scores each property against 30+ investment criteria — including live Land Registry prices, crime data, and amenity distances.
