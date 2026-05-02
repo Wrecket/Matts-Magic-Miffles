@@ -582,7 +582,13 @@ export default function AiSearch() {
         `}</style>
         <div className="parrot-wrap flex flex-col items-center gap-3">
           <div className="speech-bubble bg-white text-black font-mono font-black text-xl px-5 py-3 rounded-xl border-4 border-black shadow-2xl relative" style={{ letterSpacing: '-0.02em' }}>
-            Wait right there you wanker
+            {[
+              "Wait right there you wanker",
+              "Chanel's a shitbird",
+              "Ryan sits down to pee",
+              "Amy is holding me hostage in my own house, send help",
+              "Matt is your King",
+            ][Math.floor(Math.random() * 5)]}
             <div style={{ position: 'absolute', bottom: -18, left: '50%', transform: 'translateX(-50%)', width: 0, height: 0, borderLeft: '12px solid transparent', borderRight: '12px solid transparent', borderTop: '18px solid black' }} />
             <div style={{ position: 'absolute', bottom: -13, left: '50%', transform: 'translateX(-50%)', width: 0, height: 0, borderLeft: '10px solid transparent', borderRight: '10px solid transparent', borderTop: '15px solid white' }} />
           </div>
