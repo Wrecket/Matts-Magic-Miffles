@@ -69,7 +69,10 @@ router.get("/property-search/for-sale", async (req, res) => {
     if (has_garden === "true") params.set("has_garden", "true");
     if (search_radius) params.set("search_radius", search_radius);
     if (added_to_site) params.set("added_to_site", added_to_site);
-    if (page) params.set("page", page);
+    if (page) {
+      const pageNum = parseInt(page, 10);
+      params.set("index", String(Math.max(1, pageNum)));
+    }
     if (sort_by) params.set("sort_by", sort_by);
 
     const url = `${RAPIDAPI_BASE}/buy/property-for-sale?${params.toString()}`;

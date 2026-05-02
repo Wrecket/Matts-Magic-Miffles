@@ -121,7 +121,7 @@ export default function FindProperties() {
 
   const [results, setResults] = useState<PropertyResult[]>([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(1);
   const [searching, setSearching] = useState(false);
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -181,7 +181,7 @@ export default function FindProperties() {
       const res = await fetch(`${BASE}/api/property-search/for-sale?${params}`);
       if (!res.ok) throw new Error("Search failed");
       const data = await res.json();
-      setResults(pageNum === 0 ? data.properties : prev => [...prev, ...data.properties]);
+      setResults(pageNum === 1 ? data.properties : (prev: PropertyResult[]) => [...prev, ...data.properties]);
       setTotal(data.total);
       setPage(pageNum);
       setSearched(true);
@@ -367,7 +367,7 @@ export default function FindProperties() {
               </button>
 
               <Button
-                onClick={() => { setResults([]); doSearch(0); }}
+                onClick={() => { setResults([]); doSearch(1); }}
                 disabled={!selectedLocation || searching}
                 size="sm"
                 className="gap-2"
@@ -495,6 +495,7 @@ export default function FindProperties() {
           <Button
             variant="outline"
             onClick={() => doSearch(page + 1)}
+
             disabled={searching}
             className="gap-2"
           >
