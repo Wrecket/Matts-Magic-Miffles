@@ -267,32 +267,35 @@ async function getComparableSales(
   try {
     const clean = postcode.trim().toUpperCase();
     const outcode = extractOutcode(clean);
+    // Sector = outcode + first digit of incode, e.g. "LS11 3EW" → "LS11 3"
+    const sector = clean.replace(/\s+/, " ").split(" ").length === 2
+      ? `${outcode} ${clean.split(" ")[1]?.charAt(0) ?? ""}`.trim()
+      : outcode;
     // Land Registry CSV API uses + for space in postcode
     const encoded = clean.replace(/\s+/g, "+");
+    const encodedSector = sector.replace(/\s+/g, "+");
 
     const twoYearsAgo = new Date();
     twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2);
     const sd1 = twoYearsAgo.toISOString().split("T")[0];
 
-    // Land Registry Price Paid CSV endpoint (JSON endpoint deprecated/broken)
-    const csvUrl = `https://landregistry.data.gov.uk/app/ppd/ppd_data.csv?postcode=${encoded}&sd1=${sd1}&limit=50`;
-    const res = await fetch(csvUrl, { signal: AbortSignal.timeout(8000) });
+    const fetchCsv = async (pc: string) => {
+      const url = `https://landregistry.data.gov.uk/app/ppd/ppd_data.csv?postcode=${pc}&sd1=${sd1}&limit=50`;
+      const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      return r.ok ? parseLandRegistryCsv(await r.text()) : [];
+    };
 
-    let transactions: Array<{ date: string; price: number; type: string }> = [];
+    // Tier 1: exact postcode (street-level)
+    let transactions = await fetchCsv(encoded);
 
-    if (res.ok) {
-      const text = await res.text();
-      transactions = parseLandRegistryCsv(text);
+    // Tier 2: sector (e.g. LS11 3) — same neighbourhood
+    if (transactions.length < 5) {
+      transactions = await fetchCsv(encodedSector);
     }
 
-    // Fall back to outcode if full postcode has fewer than 3 results
-    if (transactions.length < 3) {
-      const outcodeUrl = `https://landregistry.data.gov.uk/app/ppd/ppd_data.csv?postcode=${outcode}&sd1=${sd1}&limit=50`;
-      const r2 = await fetch(outcodeUrl, { signal: AbortSignal.timeout(8000) });
-      if (r2.ok) {
-        const text2 = await r2.text();
-        transactions = parseLandRegistryCsv(text2);
-      }
+    // Tier 3: outcode (e.g. LS11) — wider district, last resort
+    if (transactions.length < 5) {
+      transactions = await fetchCsv(outcode);
     }
 
     if (!transactions.length) return empty;
