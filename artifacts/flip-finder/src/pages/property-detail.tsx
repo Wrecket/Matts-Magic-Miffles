@@ -1,14 +1,15 @@
 import {
-  useGetProperty, useUpdateProperty, useCreateProperty,
-  getGetPropertyQueryKey, getListPropertiesQueryKey, getGetPropertyStatsQueryKey
+  useGetProperty, useUpdateProperty, useCreateProperty, useDeleteProperty,
+  getGetPropertyQueryKey, getListPropertiesQueryKey, getGetPropertyStatsQueryKey,
+  getGetTopDealsQueryKey
 } from "@workspace/api-client-react";
 import { useParams, Link, useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { formatCurrency, formatPercent } from "@/lib/format";
 import {
-  Loader2, ArrowLeft, ExternalLink, Edit3, MapPin, Bed, Bath,
+  Loader2, ArrowLeft, ExternalLink, MapPin, Bed, Bath,
   Maximize, TrendingUp, Tag, Building, Save, TreePine, ImageOff,
-  Calculator, BarChart3, BookOpen, Image
+  Calculator, BarChart3, BookOpen, Image, Trash2
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -79,8 +80,10 @@ export default function PropertyDetail() {
 
   const updateProperty = useUpdateProperty();
   const createProperty = useCreateProperty();
+  const deleteProperty = useDeleteProperty();
   const queryClient = useQueryClient();
 
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [notes, setNotes] = useState("");
   const [areaNotesEdit, setAreaNotesEdit] = useState("");
   const [imageUrlEdit, setImageUrlEdit] = useState("");
@@ -326,6 +329,20 @@ export default function PropertyDetail() {
     );
   };
 
+  const handleDelete = () => {
+    deleteProperty.mutate(
+      { id: propertyId },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getListPropertiesQueryKey() });
+          queryClient.invalidateQueries({ queryKey: getGetPropertyStatsQueryKey() });
+          queryClient.invalidateQueries({ queryKey: getGetTopDealsQueryKey() });
+          setLocation("/properties");
+        }
+      }
+    );
+  };
+
   const handleAreaSave = () => {
     updateProperty.mutate(
       {
@@ -356,13 +373,41 @@ export default function PropertyDetail() {
             {property.location}{property.postcode ? `, ${property.postcode}` : ""}
           </div>
         </div>
-        {property.listing_url && (
-          <Button variant="outline" size="sm" asChild>
-            <a href={property.listing_url} target="_blank" rel="noopener noreferrer">
-              View Listing <ExternalLink className="w-3 h-3 ml-2" />
-            </a>
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          {property.listing_url && (
+            <Button variant="outline" size="sm" asChild>
+              <a href={property.listing_url} target="_blank" rel="noopener noreferrer">
+                View Listing <ExternalLink className="w-3 h-3 ml-2" />
+              </a>
+            </Button>
+          )}
+          {confirmDelete ? (
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">Remove this property?</span>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={handleDelete}
+                disabled={deleteProperty.isPending}
+              >
+                {deleteProperty.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : "Confirm"}
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(false)}>
+                Cancel
+              </Button>
+            </div>
+          ) : (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+              onClick={() => setConfirmDelete(true)}
+              title="Remove property"
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Property Image Hero */}
