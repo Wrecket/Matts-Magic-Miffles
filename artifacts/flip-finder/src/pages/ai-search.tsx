@@ -442,6 +442,7 @@ export default function AiSearch() {
   const [query, setQuery] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [isSearching, setIsSearching] = useState(false);
+  const [showParrot, setShowParrot] = useState(false);
   const [progressMessages, setProgressMessages] = useState<string[]>([]);
   const [results, setResults] = useState<ScoredProperty[]>([]);
   const [doneMessage, setDoneMessage] = useState<string | null>(null);
@@ -459,6 +460,8 @@ export default function AiSearch() {
     if (abortRef.current) abortRef.current.abort();
     abortRef.current = new AbortController();
 
+    setShowParrot(true);
+    setTimeout(() => setShowParrot(false), 2800);
     setIsSearching(true);
     setResults([]);
     setProgressMessages([]);
@@ -555,6 +558,38 @@ export default function AiSearch() {
   const dealsWithData = results.filter(r => (r.soldData?.percentBelowMedian ?? null) !== null && (r.soldData?.percentBelowMedian ?? 0) >= 20).length;
 
   return (
+    <>
+    {showParrot && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
+        <style>{`
+          @keyframes parrot-in {
+            0%   { transform: scale(0) rotate(-20deg); opacity: 0; }
+            60%  { transform: scale(1.15) rotate(6deg); opacity: 1; }
+            80%  { transform: scale(0.95) rotate(-3deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+          }
+          @keyframes parrot-flap {
+            0%, 100% { transform: scaleX(1); }
+            50%       { transform: scaleX(-1); }
+          }
+          @keyframes bubble-in {
+            0%   { transform: translateY(10px) scale(0.8); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+          }
+          .parrot-wrap { animation: parrot-in 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+          .parrot-emoji { display: inline-block; animation: parrot-flap 0.35s steps(1) infinite; font-size: 96px; image-rendering: pixelated; filter: contrast(1.1) saturate(1.4); }
+          .speech-bubble { animation: bubble-in 0.35s 0.25s cubic-bezier(0.34,1.56,0.64,1) both; }
+        `}</style>
+        <div className="parrot-wrap flex flex-col items-center gap-3">
+          <div className="speech-bubble bg-white text-black font-mono font-black text-xl px-5 py-3 rounded-xl border-4 border-black shadow-2xl relative" style={{ letterSpacing: '-0.02em' }}>
+            Wait right there you wanker
+            <div style={{ position: 'absolute', bottom: -18, left: '50%', transform: 'translateX(-50%)', width: 0, height: 0, borderLeft: '12px solid transparent', borderRight: '12px solid transparent', borderTop: '18px solid black' }} />
+            <div style={{ position: 'absolute', bottom: -13, left: '50%', transform: 'translateX(-50%)', width: 0, height: 0, borderLeft: '10px solid transparent', borderRight: '10px solid transparent', borderTop: '15px solid white' }} />
+          </div>
+          <span className="parrot-emoji">🦜</span>
+        </div>
+      </div>
+    )}
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div>
         <div className="flex items-center gap-2">
@@ -583,8 +618,8 @@ export default function AiSearch() {
                   disabled={isSearching}
                 />
               </div>
-              <Button onClick={startSearch} disabled={isSearching || !query.trim()} className="gap-2 min-w-[140px]">
-                {isSearching ? <><Loader2 className="w-4 h-4 animate-spin" />Searching...</> : <><Zap className="w-4 h-4" />AI Search</>}
+              <Button onClick={startSearch} disabled={isSearching || !query.trim()} className="gap-2 min-w-[180px]">
+                {isSearching ? <><Loader2 className="w-4 h-4 animate-spin" />Searching...</> : <><Zap className="w-4 h-4" />Miffle my shit</>}
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">Try: "West Yorkshire within 15 miles", "Sheffield 2 bed under £150k", "Leeds city centre"</p>
@@ -713,5 +748,6 @@ export default function AiSearch() {
         </div>
       )}
     </div>
+    </>
   );
 }
