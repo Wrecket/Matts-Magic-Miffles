@@ -44,6 +44,9 @@ function formatProperty(row: typeof propertiesTable.$inferSelect) {
     has_land: row.hasLand,
     land_sqm: row.landSqm ?? null,
     listing_url: row.listingUrl ?? null,
+    image_url: row.imageUrl ?? null,
+    area_avg_price: row.areaAvgPrice ?? null,
+    area_notes: row.areaNotes ?? null,
     description: row.description ?? null,
     status: row.status,
     notes: row.notes ?? null,
@@ -104,6 +107,9 @@ router.post("/properties", async (req, res): Promise<void> => {
     hasLand: data.has_land ?? false,
     landSqm: data.land_sqm ?? null,
     listingUrl: data.listing_url ?? null,
+    imageUrl: (data as any).image_url ?? null,
+    areaAvgPrice: (data as any).area_avg_price ?? null,
+    areaNotes: (data as any).area_notes ?? null,
     description: data.description ?? null,
     status: data.status ?? "saved",
     notes: data.notes ?? null,
@@ -234,6 +240,9 @@ router.patch("/properties/:id", async (req, res): Promise<void> => {
   if (data.has_land != null) updates.hasLand = data.has_land;
   if (data.land_sqm !== undefined) updates.landSqm = data.land_sqm;
   if (data.listing_url !== undefined) updates.listingUrl = data.listing_url;
+  if ((data as any).image_url !== undefined) updates.imageUrl = (data as any).image_url;
+  if ((data as any).area_avg_price !== undefined) updates.areaAvgPrice = (data as any).area_avg_price;
+  if ((data as any).area_notes !== undefined) updates.areaNotes = (data as any).area_notes;
   if (data.description !== undefined) updates.description = data.description;
   if (data.status != null) updates.status = data.status;
   if (data.notes !== undefined) updates.notes = data.notes;

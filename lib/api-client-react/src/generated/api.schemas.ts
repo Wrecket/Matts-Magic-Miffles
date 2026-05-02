@@ -56,6 +56,12 @@ export interface Property {
   source?: string | null;
   matched_keywords: string[];
   /** @nullable */
+  image_url?: string | null;
+  /** @nullable */
+  area_avg_price?: number | null;
+  /** @nullable */
+  area_notes?: string | null;
+  /** @nullable */
   profit_potential?: number | null;
   /** @nullable */
   roi_percent?: number | null;
@@ -97,6 +103,12 @@ export interface CreatePropertyBody {
   /** @nullable */
   listing_url?: string | null;
   /** @nullable */
+  image_url?: string | null;
+  /** @nullable */
+  area_avg_price?: number | null;
+  /** @nullable */
+  area_notes?: string | null;
+  /** @nullable */
   description?: string | null;
   status?: CreatePropertyBodyStatus;
   /** @nullable */
@@ -131,6 +143,12 @@ export interface UpdatePropertyBody {
   land_sqm?: number | null;
   /** @nullable */
   listing_url?: string | null;
+  /** @nullable */
+  image_url?: string | null;
+  /** @nullable */
+  area_avg_price?: number | null;
+  /** @nullable */
+  area_notes?: string | null;
   /** @nullable */
   description?: string | null;
   /** @nullable */

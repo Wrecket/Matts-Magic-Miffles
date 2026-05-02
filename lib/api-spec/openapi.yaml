@@ -407,6 +407,12 @@ components:
           type: array
           items:
             type: string
+        image_url:
+          type: ["string", "null"]
+        area_avg_price:
+          type: ["number", "null"]
+        area_notes:
+          type: ["string", "null"]
         profit_potential:
           type: ["number", "null"]
         roi_percent:
@@ -453,6 +459,12 @@ components:
           type: ["number", "null"]
         listing_url:
           type: ["string", "null"]
+        image_url:
+          type: ["string", "null"]
+        area_avg_price:
+          type: ["number", "null"]
+        area_notes:
+          type: ["string", "null"]
         description:
           type: ["string", "null"]
         status:
@@ -498,6 +510,12 @@ components:
         land_sqm:
           type: ["number", "null"]
         listing_url:
+          type: ["string", "null"]
+        image_url:
+          type: ["string", "null"]
+        area_avg_price:
+          type: ["number", "null"]
+        area_notes:
           type: ["string", "null"]
         description:
           type: ["string", "null"]
