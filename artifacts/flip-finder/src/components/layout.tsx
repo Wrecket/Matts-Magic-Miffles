@@ -21,7 +21,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="h-20 flex items-center px-6 border-b border-border gap-3">
           <TrendingUp className="w-6 h-6 text-primary shrink-0" />
           <div className="leading-tight">
-            <div className="font-mono font-bold text-sm tracking-widest uppercase text-primary">Staple Profits</div>
+            <div className="font-mono font-bold text-sm tracking-widest uppercase text-primary">Stable Profits</div>
             <div className="font-mono font-bold text-xs tracking-widest uppercase text-foreground/70">Flip Finder</div>
           </div>
         </div>
